@@ -2,7 +2,7 @@ import os
 import json
 import logging
 from openai import OpenAI
-from agent_memory import AgentMemory, Config, SemanticReducer
+from agent_memory import AgentMemory, Config, SemanticCompactor
 
 # Configuration
 
@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.ERROR)
 def run_session_4_recall():
     config = Config()
     config.lsm.data_dir = "data/agent_sync_demo"
-    memory = AgentMemory(config=config, reducer=SemanticReducer())
+    memory = AgentMemory(config=config, compactor=SemanticCompactor())
     
     client = OpenAI()
 

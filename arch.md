@@ -19,10 +19,10 @@ In our current implementation, compaction is a synchronous, mechanical process (
 *   **Trigger**: Wakes up when the number of L0 SSTables exceeds a threshold (e.g., 4).
 *   **Task**: Gathers the files, groups overlapping keys, and prepares batches of data for consolidation.
 
-### 3. The AI Consolidator (`SemanticReducer`)
+### 3. The AI Consolidator (`SemanticCompactor`)
 *   This is the "Brain" of the compaction process.
-*   When the worker finds multiple versions of a key (e.g., three updates to `agent/task/1`), it sends them to the `SemanticReducer`.
-*   **LLM Prompt Injection**: The reducer uses a structured prompt: *"You are an expert memory consolidator. Here are chronological observations about [Key]. Synthesize them into a single, comprehensive Markdown document. Discard redundant noise but retain all critical facts."*
+*   When the worker finds multiple versions of a key (e.g., three updates to `agent/task/1`), it sends them to the `SemanticCompactor`.
+*   **LLM Prompt Injection**: The compactor uses a structured prompt: *"You are an expert memory consolidator. Here are chronological observations about [Key]. Synthesize them into a single, comprehensive Markdown document. Discard redundant noise but retain all critical facts."*
 *   **Output**: A newly generated Markdown string (with updated frontmatter) that becomes the single value for that key in the new, compacted SSTable.
 
 ### 4. Concurrency & Safety
@@ -37,7 +37,7 @@ sequenceDiagram
     actor Agent
     participant Engine as LSMEngine (Main Thread)
     participant Worker as CompactionWorker (Background Thread)
-    participant Reducer as SemanticReducer (AI Integration)
+    participant Compactor as SemanticCompactor (AI Integration)
     participant Disk as File System (SSTables)
 
     %% Normal Write Operations
@@ -65,11 +65,11 @@ sequenceDiagram
     Disk-->>Worker: Return multiple versions of "task/1"
     
     %% Semantic Consolidation
-    Worker->>Reducer: consolidate([v1, v2, v3])
-    activate Reducer
-    Note over Reducer: Calls Mistral/OpenAI API
-    Reducer-->>Worker: Return unified Markdown string
-    deactivate Reducer
+    Worker->>Compactor: consolidate([v1, v2, v3])
+    activate Compactor
+    Note over Compactor: Calls Mistral/OpenAI API
+    Compactor-->>Worker: Return unified Markdown string
+    deactivate Compactor
     
     %% Writing the new SSTable
     Worker->>Disk: write "compacted_X.sst" with unified data
@@ -91,8 +91,8 @@ sequenceDiagram
 
 ## Implementation Phases
 1.  **Phase 1: Asynchronous Compactor Thread**: Move the existing mechanical compaction into a background thread. Implement atomic `sstables` list swapping and safe file deletion.
-2.  **Phase 2: The LLM Reducer**: Build the `SemanticReducer` class that takes a list of historical payloads for a key and uses the OpenAI/Mistral SDK to generate a consolidated payload.
-3.  **Phase 3: Integration**: Connect the Reducer to the Compactor. Define the prompts and error-handling logic (e.g., fallback to mechanical keep-newest if the API fails).
+2.  **Phase 2: The LLM Compactor**: Build the `SemanticCompactor` class that takes a list of historical payloads for a key and uses the OpenAI/Mistral SDK to generate a consolidated payload.
+3.  **Phase 3: Integration**: Connect the Compactor to the background compaction loop. Define the prompts and error-handling logic (e.g., fallback to mechanical keep-newest if the API fails).
 
 ## Trade-offs & Considerations
 *   **API Cost/Rate Limits**: Semantic compaction calls the LLM API. We must process in batches, respect rate limits, and perhaps only semantically compact specific high-value keys while mechanically compacting others.

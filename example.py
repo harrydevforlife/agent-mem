@@ -1,6 +1,6 @@
 import logging
 import os
-from agent_memory import AgentMemory, Config, SemanticReducer
+from agent_memory import AgentMemory, Config, SemanticCompactor
 import time
 # Configuration
 
@@ -13,9 +13,9 @@ def run_production_example():
     config.lsm.data_dir = "data/prod_memory_example"
     config.lsm.memtable_threshold = 10 # Higher to keep in memory for this example
     
-    # 2. Initialize with AI Reducer (optional)
-    reducer = SemanticReducer()
-    memory = AgentMemory(config=config, reducer=reducer)
+    # 2. Initialize with AI Compactor (optional)
+    compactor = SemanticCompactor()
+    memory = AgentMemory(config=config, compactor=compactor)
     
     try:
         # 3. Store memories with UNIQUE keys
@@ -44,8 +44,8 @@ def run_interactive_example():
     config = Config()
     config.lsm.data_dir = "data/prod_memory_example"
     config.lsm.memtable_threshold = 10 # Higher to keep in memory for this example
-    reducer = SemanticReducer()
-    memory = AgentMemory(config=config, reducer=reducer)
+    compactor = SemanticCompactor()
+    memory = AgentMemory(config=config, compactor=compactor)
 
     while True:
         time.sleep(1)

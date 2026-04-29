@@ -8,7 +8,7 @@ Traditional agent memory systems either store every interaction (leading to cont
 ## Core Features
 
 ### 1. Semantic Background Compaction
-This is the "Brain" of the storage engine. Instead of a mechanical merge, the background compaction process uses an LLM to read through the history of a specific key and synthesize a unified, updated record. For example, if a user changes their preference from Go to Rust over several sessions, the semantic reducer will consolidate these into a single updated fact: "User previously used Go but has transitioned to Rust as their primary language."
+This is the "Brain" of the storage engine. Instead of a mechanical merge, the background compaction process uses an LLM to read through the history of a specific key and synthesize a unified, updated record. For example, if a user changes their preference from Go to Rust over several sessions, the semantic compactor will consolidate these into a single updated fact: "User previously used Go but has transitioned to Rust as their primary language."
 
 ### 2. High-Performance LSM Architecture
 *   **Zero Write Latency**: Put operations are recorded instantly to an in-memory MemTable and a Write-Ahead Log (WAL).
@@ -33,15 +33,15 @@ uv sync
 
 ### Basic Usage
 ```python
-from agent_memory import AgentMemory, Config, SemanticReducer
+from agent_memory import AgentMemory, Config, SemanticCompactor
 
 # Configure the engine
 config = Config()
 config.lsm.data_dir = "data/my_agent"
 
-# Initialize with a Semantic Reducer (requires LLM API)
-reducer = SemanticReducer()
-memory = AgentMemory(config=config, reducer=reducer)
+# Initialize with a Semantic Compactor (requires LLM API)
+compactor = SemanticCompactor()
+memory = AgentMemory(config=config, compactor=compactor)
 
 # Store a memory
 memory.put("user/profile", "---\nname: Alex\n---\nAlex is a software architect.")
@@ -60,7 +60,7 @@ Agent Memory is built on several key components:
 
 *   **LSMEngine**: Manages the MemTable, WAL, and SSTables on disk.
 *   **CompactionWorker**: A background daemon that triggers when Level 0 SSTables reach a threshold.
-*   **SemanticReducer**: Integrates with LLMs (Mistral/OpenAI) to consolidate overlapping memory versions during compaction.
+*   **SemanticCompactor**: Integrates with LLMs (Mistral/OpenAI) to consolidate overlapping memory versions during compaction.
 *   **Parser**: Handles the extraction and validation of Markdown frontmatter.
 
 For a deeper dive into the system design, see [arch.md](./arch.md).

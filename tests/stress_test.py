@@ -20,7 +20,7 @@ def stress_test():
     config.lsm.memtable_threshold = 50
     config.lsm.compaction_threshold = 4
     
-    # We won't use a reducer for the stress test to avoid massive API costs/rate limits
+    # We won't use a compactor for the stress test to avoid massive API costs/rate limits
     memory = AgentMemory(config=config)
     
     num_keys = 1000

@@ -44,7 +44,7 @@ class LSMEngine:
                  data_dir: str, 
                  memtable_threshold: int = 100,
                  compaction_threshold: int = 4,
-                 reducer: Optional[Any] = None,
+                 compactor: Optional[Any] = None,
                  payload_parser: Optional[Callable[[str], Tuple[Dict, str]]] = None):
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -58,7 +58,7 @@ class LSMEngine:
         
         self.memtable_threshold = memtable_threshold
         self.compaction_threshold = compaction_threshold
-        self.reducer = reducer
+        self.compactor = compactor
         self.payload_parser = payload_parser
         
         self._lock = threading.Lock()
@@ -115,7 +115,7 @@ class LSMEngine:
                 try:
                     val = sst.get(key)
                     return val
-                except (SSTableError, FileNotFoundError) as e:
+                except Exception as e:
                     # If file was deleted by compactor just now, skip it
                     logger.warning(f"SSTable disappeared during read: {e}")
                     continue
@@ -140,7 +140,7 @@ class LSMEngine:
                         seen_keys.add(key)
                         if value is not None:
                             yield key, value
-            except (SSTableError, FileNotFoundError) as e:
+            except Exception as e:
                 logger.warning(f"SSTable disappeared during scan: {e}")
                 continue
 
@@ -192,9 +192,9 @@ class LSMEngine:
             if not valid_versions:
                 continue
             
-            if self.reducer and len(valid_versions) > 1:
+            if self.compactor and len(valid_versions) > 1:
                 try:
-                    consolidated = self.reducer.consolidate(key, valid_versions)
+                    consolidated = self.compactor.consolidate(key, valid_versions)
                     if isinstance(consolidated, str) and self.payload_parser:
                         metadata, body = self.payload_parser(consolidated)
                         final_data[key] = {'metadata': metadata, 'content': body, 'raw': consolidated}
@@ -228,6 +228,7 @@ class LSMEngine:
         if hasattr(self, '_gc_files'):
             for path in self._gc_files:
                 try:
+                    path = Path(path)
                     if path.exists():
                         path.unlink()
                 except Exception as e:

@@ -8,13 +8,13 @@ logger = logging.getLogger("AgentMemory")
 
 class AgentMemory:
     """High-level Agent Memory interface."""
-    def __init__(self, config: Optional[Config] = None, reducer: Optional[Any] = None):
+    def __init__(self, config: Optional[Config] = None, compactor: Optional[Any] = None):
         self.config = config or Config()
         self.engine = LSMEngine(
             data_dir=self.config.lsm.data_dir,
             memtable_threshold=self.config.lsm.memtable_threshold,
             compaction_threshold=self.config.lsm.compaction_threshold,
-            reducer=reducer,
+            compactor=compactor,
             payload_parser=MarkdownParser.parse
         )
 

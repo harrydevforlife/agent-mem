@@ -3,9 +3,9 @@ from typing import List, Dict, Any, Optional
 from openai import OpenAI
 from ..config import AIConfig
 
-logger = logging.getLogger("SemanticReducer")
+logger = logging.getLogger("SemanticCompactor")
 
-class SemanticReducer:
+class SemanticCompactor:
     """Uses an LLM to consolidate multiple versions of a memory into one."""
     def __init__(self, config: Optional[AIConfig] = None):
         self.config = config or AIConfig()

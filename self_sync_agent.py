@@ -3,7 +3,7 @@ import json
 import logging
 from typing import List
 from openai import OpenAI
-from agent_memory import AgentMemory, Config, SemanticReducer
+from agent_memory import AgentMemory, Config, SemanticCompactor
 
 # Configuration
 
@@ -19,8 +19,8 @@ def run_self_sync_agent():
     # Set low threshold to see background semantic compaction in logs if we enabled them
     config.lsm.memtable_threshold = 5 
     
-    reducer = SemanticReducer()
-    memory = AgentMemory(config=config, reducer=reducer)
+    compactor = SemanticCompactor()
+    memory = AgentMemory(config=config, compactor=compactor)
     
     client = OpenAI()
 
