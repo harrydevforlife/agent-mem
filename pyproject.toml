@@ -1,9 +1,17 @@
 [project]
 name = "agent-memory"
 version = "0.1.0"
-description = "Add your description here"
+description = "High-density persistent memory for autonomous agents"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "openai>=2.32.0",
+    "mcp>=0.1.0",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+agent-memory-mcp = "agent_memory.mcp_server:main"
